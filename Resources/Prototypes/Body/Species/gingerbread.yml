@@ -151,7 +151,6 @@
     rules: ghost-role-information-nonantagonist-rules
   - type: GhostTakeoverAvailable
   - type: NPCRetaliation
-  - type: FactionException
   - type: NpcFactionMember
     factions:
     - Passive

@@ -102,7 +102,6 @@
     bounds: -0.5,-0.5,0.5,0.5
   - type: JobStatus # marks them as crew
   - type: CanHostGuardian
-  - type: FactionException
   - type: NpcFactionMember
     factions:
     - Passive

@@ -165,7 +165,6 @@
   description: An ore crab made from uranium.
   suffix: Uranium
   components:
-  - type: FactionException
   - type: NPCRetaliation
     attackMemoryLength: 10
   - type: NpcFactionMember
@@ -203,7 +202,6 @@
   components:
   - type: Sprite
     state: bananium_crab
-  - type: FactionException
   - type: NPCRetaliation
     attackMemoryLength: 10
   - type: NpcFactionMember

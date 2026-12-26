@@ -459,20 +459,16 @@
 - type: entity
   name: mirelurk
   id: N14MobPetMirelurk
-  parent: N14MobMirelurk
+  parent: [F14MobPetBase, N14MobMirelurk]
 #  categories: [ HideSpawnMenu ]
   description: A massive irradiated crab, somehow your companion.
   components:
-  - type: NpcFactionMember
-    factions:
-    - SimpleNeutral
   - type: GhostRole
     name: ghost-role-information-n14pet-mirelurk-name
     description: ghost-role-information-n14pet-generic-description
     rules: ghost-role-component-default-rules
     makeSentient: false
     allowMovement: true
-  - type: GhostTakeoverAvailable
   - type: MobThresholds
     allowRevives: true
     thresholds:
@@ -500,20 +496,16 @@
 - type: entity
   name: centaur
   id: N14MobPetCentaur
-  parent: N14MobCentaur
+  parent: [F14MobPetBase, N14MobCentaur]
 #  categories: [ HideSpawnMenu ]
   description: A horrific FEV abomination, somehow your companion.
   components:
-  - type: NpcFactionMember
-    factions:
-    - SimpleNeutral
   - type: GhostRole
     name: ghost-role-information-n14pet-centaur-name
     description: ghost-role-information-n14pet-generic-description
     rules: ghost-role-component-default-rules
     makeSentient: false
     allowMovement: true
-  - type: GhostTakeoverAvailable
   - type: MobThresholds
     allowRevives: true
     thresholds:
@@ -553,7 +545,7 @@
 - type: entity
   name: treyebot
   id: MisfitsMobPetEyebotTribe
-  parent: N14MobFriendlyRobot    # can't be N14MobPetEyebot--we don't want the gun stuff
+  parent: [F14MobPetBase, N14MobFriendlyRobot]
 #  categories: [ HideSpawnMenu ]
   description: A military Eyebot that has been adopted and decorated by the local tribe. Its laser burned out, but someone has strapped a knife to it.
   components:
@@ -582,7 +574,6 @@
     - state: shadow_eyebot
   - type: NpcFactionMember
     factions:
-    - SimpleNeutral
     - Tribal
   - type: Appearance
   - type: MobThresholds
@@ -793,11 +784,7 @@
   - type: SimpleHands # #Misfits Add - gives cats actual holdable hand slots
     handCount: 2
   - type: ComplexInteraction # #Misfits Add - allows click-opening doors and other complex hand interactions
-#  - type: ItemPickupBlocker # bibbles is strongest animal type
-#    blacklist:
-#      tags:
-#      - Gun
-#      - Melee
+  - type: ItemPickupBlocker # bibbles is strongest animal type
   - type: InventorySlots
   - type: Strippable
   - type: PetCollarHolder
@@ -880,8 +867,28 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      80: Critical
-      160: Dead
+      110: Critical
+      250: Dead
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    - Critical
+    damageCap: 0
+    damage:
+      types:
+        Blunt: -0.17
+        Slash: -0.17
+        Piercing: -0.17
+        Heat: -0.12
+        Shock: -0.12
+        Cold: -0.12
+        Caustic: -0.12
+        Poison: -0.25
+        Radiation: -2.25 # the dog has meat parts so a high level of rads will do stuff
+        Asphyxiation: -1.5
+        Bloodloss: -1.5
+  - type: Loadout
+    prototypes: [EnclavePetGear]
 
 
 - type: entity
@@ -908,3 +915,11 @@
         Base: dead
       Dead:
         Base: dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      180: Critical
+      300: Dead
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 5.8

@@ -6,14 +6,10 @@
 - type: entity
   abstract: true
   id: MisfitsMobDogBase
-  parent: N14MobBaseHostileNoAccent
+  parent: F14MobOrganicPetBase
   name: dog
   description: A loyal wasteland canine.
-  categories: [ HideSpawnMenu ]
   components:
-  # #Cythisiax Added - dogs can lie down with R and sit, showing their own sit and lay sprites
-  - type: Crawler
-  # #Cythisiax Added - dogs keep upright when lying, the lay sprite is swapped in instead of tipping the sprite over
   - type: RotationVisuals
     defaultRotation: 0
     horizontalRotation: 0
@@ -21,21 +17,11 @@
     sitState: shepherd_sit
     layState: shepherd_lay
   # Identity
-  - type: NameIdentifier
-    group: GenericNumber
   - type: RandomMetadata
     nameSegments: [names_N14pet_dog]
-  - type: Grammar
-    attributes:
-      proper: true
 
-  # Faction
-  - type: NpcFactionMember
-    factions:
-    - SimpleNeutral
 
   # Body and medical
-  - type: Body
   - type: RadiationReceiver
   - type: MobState
     allowedStates:
@@ -48,24 +34,6 @@
       80: Critical
       160: Dead
     allowRevives: true
-  - type: PassiveDamage
-    allowedStates:
-    - Alive
-    - Critical
-    damageCap: 0
-    damage:
-      types:
-        Blunt: -0.17
-        Slash: -0.17
-        Piercing: -0.17
-        Heat: -0.12
-        Shock: -0.12
-        Cold: -0.12
-        Caustic: -0.12
-        Poison: -0.25
-        Radiation: -0.25
-        Asphyxiation: -1.5
-        Bloodloss: -1.5
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.5
     baseSprintSpeed: 6.5
@@ -96,15 +64,6 @@
       Dead:
         Base: dead
 
-  # Player interaction
-  - type: Hands
-    showInHands: true
-  - type: SimpleHands
-    handCount: 1
-  - type: Puller
-    needsHands: false
-  - type: ComplexInteraction
-  - type: Emoting
 
   # Prevent weapon pickups without blocking
   # ordinary item handling.
@@ -118,13 +77,6 @@
     speciesId: dog
     templateId: misfits_dog
     allowGenericVisuals: false
-  - type: InventorySlots
-  - type: Strippable
-  - type: PetCollarHolder
-  - type: UserInterface
-    interfaces:
-      enum.StrippingUiKey.Key:
-        type: StrippableBoundUserInterface
 
   # Speech
   - type: Speech
@@ -202,12 +154,6 @@
     rules: ghost-role-component-default-rules
     makeSentient: false
     allowMovement: true
-  - type: GhostTakeoverAvailable
-  - type: Tag
-    tags:
-    - DoorBumpOpener
-    - VulpEmotes
-    - FootstepSound
 
   - type: Satiation
     satiations:
@@ -229,12 +175,6 @@
 
   # #Cythisiax Removed - RandomBark is an EE component with no Wizden equivalent; the SpamEmitSound idle bark above covers it
 
-  # Let them listen to wasteland global, but not able to actually speak on it
-  - type: IntrinsicRadioReceiver
-  - type: ActiveRadio
-    channels:
-    - WastelandGlobal
-    globalReceive: false
 
   - type: Bloodstream
     maxBleedAmount: 3.0
@@ -262,3 +202,10 @@
   - type: InstantAction
     event: !type:EmoteActionEvent
       emote: Bark
+
+# default dog
+- type: entity
+  name: Basic Mutt
+  id: N14MobPetDog
+  parent: MisfitsMobDogBase
+  description: A rather normal dog, seems to have a collar with a name on it.
