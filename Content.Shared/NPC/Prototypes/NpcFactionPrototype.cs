@@ -2,6 +2,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Validation;
 using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
@@ -51,7 +52,9 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
 
     [DataField, AlwaysPushInheritance]
     public List<ProtoId<NpcFactionPrototype>> Hostile = new();
-
+    /// <summary>
+    /// This is what applies the configurable yaml rules such as friendlies overwriting hostiles.
+    /// </summary>
     public NpcFactionPrototype Read(
         ISerializationManager serializationManager,
         MappingDataNode node,
@@ -92,7 +95,18 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
             foreach (var hostile in hostiles)
                 friends.Remove(hostile);
         }
-
+        // _proto.Index()
+        // var proto = _proto.Index<NpcFactionPrototype>(id);
+        // proto.Hostile = hostiles;
+        // proto.Friendly = friends;
+        // proto.BaseFactions = baseFactions;
+        // proto.Parents = parents;
+        // proto.Abstract = isAbstract;
+        // proto.FriendlyOverwrites = friendlyOverwrites;
+        // proto.AllowSelfHate = selfHate;
+        // proto.ID = id;
+        // return proto;
+#pragma warning disable RA0039
         return new NpcFactionPrototype
         {
             Parents = parents,
@@ -104,6 +118,7 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
             Friendly = friends,
             Hostile = hostiles,
         };
+#pragma warning restore RA0039
     }
 
     public ValidationNode Validate(ISerializationManager serializationManager,

@@ -4,20 +4,27 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.NPC.Components;
-
+/// <summary>
+/// F14: Overhauled.
+/// consolidated faction exception system and comp into here.
+/// </summary>
 [RegisterComponent, NetworkedComponent, Access(typeof(NpcFactionSystem))]
 public sealed partial class NpcFactionMemberComponent : Component
 {
     /// <summary>
-    /// Factions this entity is a part of.
+    /// Factions this entity is a part of. Recommended to make this only one faction when defining comp in yaml
+    /// if you need to stack more than 1 faction, be super aware of the relations defined in ymal
+    /// ie... you can be both in the tribe and NCR, but NCR turrets are set to kill anything not pure NCR
+    /// because relations work one-way.
     /// </summary>
     [DataField]
     public HashSet<ProtoId<NpcFactionPrototype>> Factions = new();
 
     /// <summary>
     /// If false, removes elements from HostileFactions that match with Factions for the entity.
-    /// Useful if you want to stack 2 factions onto an entity.
-    /// Not the same as the prototype field, which does it for the entire faction.
+    /// Useful if you want to stack 2 factions onto an entity and get specific relations.
+    /// Not the same as the field on the prototype, which applies innately for the entire faction.
+    /// Here this is just for the individual entity
     /// </summary>
     [DataField]
     public bool AllowSelfHate = false;

@@ -17,7 +17,7 @@
 - type: startingGear
   id: LegionPetGear
   equipment:
-    id: N14IDLegionaryMedalDog
+    id: N14IDLegionMedalDog
 
 - type: startingGear
   id: BOSPetGear
@@ -27,7 +27,7 @@
 - type: startingGear
   id: EnclavePetGear
   equipment:
-    id: N14BellCollar
+    id: N14EnclaveOfficerDogPipboy
 
 # dont think cc is a thing anymore?
 - type: startingGear

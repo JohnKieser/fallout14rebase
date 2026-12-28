@@ -420,7 +420,7 @@
   - type: FactionRank
     name: Corpsman
     prefix: Doc
-    paygrade: ""
+    paygrade: E-5
 
 - type: entity
   parent: ClothingNeckPinNCRPrivate
@@ -438,4 +438,4 @@
   - type: FactionRank
     name: Chief Physician
     prefix: Dr.
-    paygrade: ""
+    paygrade: E-7

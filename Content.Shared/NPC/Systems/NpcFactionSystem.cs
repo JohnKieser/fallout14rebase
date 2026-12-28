@@ -30,7 +30,7 @@ namespace Content.Shared.NPC.Systems;
 /// </summary>
 public sealed partial class NpcFactionSystem : EntitySystem
 {
-    [Dependency] private PowerArmorTargetSystem _powerArmor = default!; // #Cythisiax Fixed - NPCs target piloted power armour
+    [Robust.Shared.IoC.Dependency] private PowerArmorTargetSystem _powerArmor = default!; // #Cythisiax Fixed - NPCs target piloted power armour
 
     /// <summary>
     /// To avoid prototype mutability we store an intermediary data class that gets used instead.
@@ -125,7 +125,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
     }
 
     /// <summary>
-    /// Factions that are both friendly and hostile become neutral, then the prototype-defined additions apply.
+    /// Factions that are both friendly and hostile
     /// </summary>
     private void ResolveOverlaps(Entity<NpcFactionMemberComponent> ent)
     {
@@ -137,12 +137,6 @@ public sealed partial class NpcFactionSystem : EntitySystem
         if (!ent.Comp.AllowSelfHate)
             ent.Comp.HostileFactions.ExceptWith(ent.Comp.Factions);
 
-        // Add additional factions if it is written in prototype
-        // if (ent.Comp.AddFriendlyFactions != null)
-        //     ent.Comp.FriendlyFactions.UnionWith(ent.Comp.AddFriendlyFactions);
-        //
-        // if (ent.Comp.AddHostileFactions != null)
-        //     ent.Comp.HostileFactions.UnionWith(ent.Comp.AddHostileFactions);
     }
 
     /// <summary>

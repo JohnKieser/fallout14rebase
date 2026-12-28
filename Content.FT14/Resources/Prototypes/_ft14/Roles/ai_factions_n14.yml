@@ -1,3 +1,7 @@
+# How to use npcFactionPrototype. Read
+# parenting will push
+
+
 - type: npcFaction
   id: NeutralAllHostile
   abstract: true
