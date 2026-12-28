@@ -3,22 +3,15 @@ using Content.Shared.Roles;
 using Content.Shared.NPC.Prototypes;
 
 
-namespace Content.Server._ft14.ClothingFactionAndRoleAdd
+namespace Content.Server._ft14.ClothingRoleAdd
 {
     [RegisterComponent]
     /// <summary>
     /// allows you to add fractions and roles.
     /// </summary>
-    public sealed partial class ClothingFactionAndRoleAddComponent : Component
+    public sealed partial class ClothingRoleAddComponent : Component
     {
         public bool IsActive = false;
-
-        /// <summary>
-        /// ID of the fraction that needs to be added or removed when the corresponding clothing is equipped or removed.
-        /// </summary>
-        [ViewVariables(VVAccess.ReadWrite),
-         DataField("faction")]
-        public ProtoId<NpcFactionPrototype> Faction = default!;
 
         /// <summary>
         /// ID of the role (job) that needs to be added or removed

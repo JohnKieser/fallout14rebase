@@ -65,15 +65,15 @@ public sealed partial class NpcFactionSystem : EntitySystem
             faction => faction.ID,
             faction => new FactionData
             {
-                AllowSelfHate = faction.AllowSelfHate,
-                BaseFactions = faction.BaseFactions.ToHashSet(),
-                Friendly = faction.Friendly.ToHashSet(),
-                Hostile = faction.Hostile.ToHashSet(),
+                AllowSelfHate = faction.Relations.AllowSelfHate,
+                BaseFactions = faction.Relations.BaseFactions.ToHashSet(),
+                Friendly = faction.Relations.Friendly.ToHashSet(),
+                Hostile = faction.Relations.Hostile.ToHashSet(),
             });
     }
 
     /// <summary>
-    /// Major reset of factions, resetting the global/cached data back to what is written in yaml.
+    /// Major reset of factions, resetting the global and cached data back to what is written in yaml.
     /// Then refresh is called on all ents with NpcFactionMemberComponent.
     /// Doesn't reset an entity back to its original faction, need another comp for that.
     /// </summary>
@@ -116,7 +116,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
             ent.Comp.FriendlyFactions.UnionWith(factionData.Friendly);
             ent.Comp.HostileFactions.UnionWith(factionData.Hostile);
 
-            // need to do this for factionMembersComp added via AddComponentSpecial
+            // base faction an NPC starts with must stay around even between refreshes
             if (ent.Comp.BaseFactions.Count == 0)
                 ent.Comp.BaseFactions.UnionWith(factionData.BaseFactions);
         }
@@ -142,7 +142,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
     /// <summary>
     /// Returns whether an entity is a member of a faction.
     /// </summary>
-    public bool IsMember(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] string faction)
+    public bool IsMember(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] ProtoId<NpcFactionPrototype> faction)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
@@ -150,28 +150,19 @@ public sealed partial class NpcFactionSystem : EntitySystem
         return ent.Comp.Factions.Contains(faction);
     }
 
-    /// <summary>
-    /// Returns whether an entity is a member of any listed faction.
-    /// If the list is empty this returns false.
-    /// </summary>
-    public bool IsMemberOfAny(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] IEnumerable<ProtoId<NpcFactionPrototype>> factions)
+    public bool IsMemberOfAny(Entity<NpcFactionMemberComponent?> ent, HashSet<ProtoId<NpcFactionPrototype>> factions)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        foreach (var faction in factions)
-        {
-            if (ent.Comp.Factions.Contains(faction))
-                return true;
-        }
-
-        return false;
+        return ent.Comp.Factions.Overlaps(factions);
     }
+
 
     /// <summary>
     /// Adds this entity to the particular faction.
     /// </summary>
-    public void AddFaction(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] string faction, bool dirty = true)
+    public void AddFaction(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] ProtoId<NpcFactionPrototype> faction, bool dirty = true)
     {
         if (faction == string.Empty)
             return;
@@ -193,7 +184,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
     /// <summary>
     /// Adds this entity to the particular factions.
     /// </summary>
-    public void AddFactions(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] HashSet<ProtoId<NpcFactionPrototype>> factions, bool dirty = true)
+    public void AddFactions(Entity<NpcFactionMemberComponent?> ent, HashSet<ProtoId<NpcFactionPrototype>> factions, bool dirty = true)
     {
         ent.Comp ??= EnsureComp<NpcFactionMemberComponent>(ent);
 
@@ -215,7 +206,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
     /// <summary>
     /// Removes this entity from the particular faction.
     /// </summary>
-    public void RemoveFaction(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] string faction, bool dirty = true)
+    public void RemoveFaction(Entity<NpcFactionMemberComponent?> ent, [ForbidLiteral] ProtoId<NpcFactionPrototype> faction, bool dirty = true)
     {
         if (faction == string.Empty)
             return;
@@ -254,23 +245,30 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
     // #Cythisiax Added - a piloted power armour frame counts as its pilot's side.
     /// <summary>
-    /// Replaces the factions of <paramref name="to"/> with those of <paramref name="from"/>, or removes them all if
-    /// there is no source.
+    /// Copies and replaces the factions of <paramref name="copy"/> with those of <paramref name="source"/>
+    /// includes exceptions too
     /// </summary>
-    public void CopyFactions(EntityUid? from, EntityUid to)
+    public void CopyFactionsFull(EntityUid? source, EntityUid copy)
     {
-        RemComp<NpcFactionMemberComponent>(to);
-
-        if (from is not { } source || !TryComp<NpcFactionMemberComponent>(source, out var member))
+        if (source is null || !TryComp<NpcFactionMemberComponent>(source, out var sourceComp))
             return;
 
-        var copy = EnsureComp<NpcFactionMemberComponent>(to);
-        copy.Factions.UnionWith(member.Factions);
-        copy.BaseFactions.UnionWith(member.BaseFactions);
-        copy.AllowSelfHate = member.AllowSelfHate;
-        // copy.AddFriendlyFactions = member.AddFriendlyFactions?.ToHashSet();
-        // copy.AddHostileFactions = member.AddHostileFactions?.ToHashSet();
-        RefreshEntityFactions((to, copy));
+        var compCopy = EnsureComp<NpcFactionMemberComponent>(copy);
+        compCopy.Factions = sourceComp.Factions;
+
+        compCopy.ExceptionalFriendlies.Clear();
+        compCopy.ExceptionalFriendlies.UnionWith(sourceComp.ExceptionalFriendlies);
+
+        compCopy.ExceptionalHostiles.Clear();
+        compCopy.ExceptionalHostiles.UnionWith(sourceComp.ExceptionalHostiles);
+
+        compCopy.ExceptionalIgnored.Clear();
+        compCopy.ExceptionalIgnored.UnionWith(sourceComp.ExceptionalIgnored);
+
+        compCopy.AllowSelfHate = sourceComp.AllowSelfHate;
+
+        // refresh does the rest
+        RefreshEntityFactions((copy, compCopy));
     }
 
     /// <summary>
@@ -287,11 +285,11 @@ public sealed partial class NpcFactionSystem : EntitySystem
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool IsEntityFriendly(NpcFactionMemberComponent source, Entity<NpcFactionMemberComponent> target)
     {
-        var subject = _powerArmor.Occupant(target); // exceptions on a pilot cover their frame
+        // var subject = _powerArmor.Occupant(target); // exceptions on a pilot cover their frame
 
         return (source.FriendlyFactions.Overlaps(target.Comp.Factions) ||
-                source.ExceptionalFriendlies.Contains(subject)) &&
-            !source.ExceptionalIgnored.Contains(subject);
+                source.ExceptionalFriendlies.Contains(target)) &&
+            !source.ExceptionalIgnored.Contains(target);
     }
 
     /// <summary>
@@ -308,11 +306,11 @@ public sealed partial class NpcFactionSystem : EntitySystem
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool IsEntityHostile(NpcFactionMemberComponent source, Entity<NpcFactionMemberComponent> target)
     {
-        var subject = _powerArmor.Occupant(target); // a grudge against a pilot is taken out on the frame
+        // var subject = _powerArmor.Occupant(target); // a grudge against a pilot is taken out on the frame
 
         return (source.HostileFactions.Overlaps(target.Comp.Factions) ||
-                source.ExceptionalHostiles.Contains(subject)) &&
-            !source.ExceptionalIgnored.Contains(subject);
+                source.ExceptionalHostiles.Contains(target)) &&
+            !source.ExceptionalIgnored.Contains(target);
     }
 
     /// <summary>

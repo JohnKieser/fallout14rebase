@@ -494,11 +494,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case NearbyHostilesQuery:
             {
-                foreach (var ent in GetNearbyHostilesCached(owner, vision))
-                {
-                    if (!TerminatingOrDeleted(ent))
-                        entities.Add(ent);
-                }
+                entities.UnionWith(GetNearbyHostilesCached(owner,vision));
                 break;
             }
             default:
@@ -517,6 +513,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         var tick = _timing.CurTick;
         if (tick > _hostileCacheTick)
         {
+            foreach(var entCache in _hostileCache )
+            {
+                entCache.Value.Hostiles.Clear();
+            }
+
             _hostileCache.Clear();
             _hostileCacheTick = tick + tickInterval;
         }

@@ -1,8 +1,5 @@
-using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
-using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Mapping;
-using Robust.Shared.Serialization.Markdown.Sequence;
 using Robust.Shared.Serialization.Markdown.Validation;
 using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
@@ -14,10 +11,8 @@ namespace Content.Shared.NPC.Prototypes;
 /// Contains data about this faction's relations with other factions.
 /// </summary>
 [Prototype, TypeSerializer]
-public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototype, ITypeReader<NpcFactionPrototype, MappingDataNode>
+public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototype, ISerializationHooks
 {
-    [Dependency] private IPrototypeManager _proto = default!;
-
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<NpcFactionPrototype>))]
     public string[]? Parents { get; private set; }
 
@@ -28,6 +23,27 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
     [ViewVariables]
     [IdDataField]
     public string ID { get; private set; } = default!;
+
+    /// <summary>
+    /// yurp
+    /// </summary>
+    [IncludeDataField(customTypeSerializer: typeof(FactionRelations)),AlwaysPushInheritance]
+    public FactionRelations Relations;
+
+    void ISerializationHooks.AfterDeserialization()
+    {
+        Relations.ProtoId = ID;
+        if (!Relations.AllowSelfHate)
+            Relations.Hostile.Remove(ID);
+    }
+}
+
+[DataDefinition]
+public partial struct FactionRelations : ITypeReader<FactionRelations, MappingDataNode>
+{
+    private static ProtoId<NpcFactionPrototype> _invalidId = new("Invalid");
+
+    public ProtoId<NpcFactionPrototype> ProtoId = _invalidId;
 
     /// <summary>
     /// If true, friendly factions are removed from hostile. Otherwise hostile factions are removed from friendly.
@@ -52,20 +68,18 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
 
     [DataField, AlwaysPushInheritance]
     public List<ProtoId<NpcFactionPrototype>> Hostile = new();
+
     /// <summary>
     /// This is what applies the configurable yaml rules such as friendlies overwriting hostiles.
     /// </summary>
-    public NpcFactionPrototype Read(
+    public FactionRelations Read(
         ISerializationManager serializationManager,
         MappingDataNode node,
         IDependencyCollection dependencies,
         SerializationHookContext hookCtx,
         ISerializationContext? context = null,
-        ISerializationManager.InstantiationDelegate<NpcFactionPrototype>? instanceProvider = null)
+        ISerializationManager.InstantiationDelegate<FactionRelations>? instanceProvider = null)
     {
-        var parents = node.ContainsKey("parent")
-            ? serializationManager.ReadArray<string>(node.Get<DataNode>("parent"), hookCtx, notNullableOverride: true)
-            : null;
 
         var friends = node.ContainsKey("friendly")
             ? serializationManager.Read<List<ProtoId<NpcFactionPrototype>>>(node.Get("friendly"), notNullableOverride: true)
@@ -77,13 +91,13 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
             ? serializationManager.Read<List<ProtoId<NpcFactionPrototype>>>(node.Get("baseFactions"), notNullableOverride: true)
             : new List<ProtoId<NpcFactionPrototype>>();
 
-        var isAbstract = node.ContainsKey("abstract") && node.Get<ValueDataNode>("abstract").AsBool();
+
         var friendlyOverwrites = !node.ContainsKey("friendlyOverwrites") || node.Get<ValueDataNode>("friendlyOverwrites").AsBool();
         var selfHate = node.ContainsKey("allowSelfHate") && node.Get<ValueDataNode>("allowSelfHate").AsBool();
-        var id = node.Get<ValueDataNode>("id").Value;
-
-        if (!selfHate)
-            hostiles.Remove(id);
+        // var id = node.Get<ValueDataNode>("id").Value;
+        //
+        // if (!selfHate)
+        //     hostiles.Remove(id);
 
         if (friendlyOverwrites)
         {
@@ -95,30 +109,16 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
             foreach (var hostile in hostiles)
                 friends.Remove(hostile);
         }
-        // _proto.Index()
-        // var proto = _proto.Index<NpcFactionPrototype>(id);
-        // proto.Hostile = hostiles;
-        // proto.Friendly = friends;
-        // proto.BaseFactions = baseFactions;
-        // proto.Parents = parents;
-        // proto.Abstract = isAbstract;
-        // proto.FriendlyOverwrites = friendlyOverwrites;
-        // proto.AllowSelfHate = selfHate;
-        // proto.ID = id;
-        // return proto;
-#pragma warning disable RA0039
-        return new NpcFactionPrototype
+
+        return new FactionRelations
         {
-            Parents = parents,
-            Abstract = isAbstract,
-            ID = id,
             FriendlyOverwrites = friendlyOverwrites,
             AllowSelfHate = selfHate,
             BaseFactions = baseFactions,
             Friendly = friends,
             Hostile = hostiles,
         };
-#pragma warning restore RA0039
+
     }
 
     public ValidationNode Validate(ISerializationManager serializationManager,
@@ -126,14 +126,7 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
         IDependencyCollection dependencies,
         ISerializationContext? context = null)
     {
-        if (!node.TryGetValue("id", out var idNode))
-            return new ErrorNode(node, $"{nameof(NpcFactionPrototype)} doesnt have an id");
-
-        var id = ((ValueDataNode) idNode).Value;
-        if (_proto.TryGetKindFrom<NpcFactionPrototype>(out _) && _proto.HasMapping<NpcFactionPrototype>(id))
-            return new ValidatedValueNode(node);
-
-        return new ErrorNode(node, $"No {nameof(NpcFactionPrototype)} with id {id} found ");
+        return serializationManager.ValidateNode<FactionRelations>(node, context);
     }
 }
 

@@ -1,5 +1,7 @@
 // #Cythisiax Added - ported from fork Content.Shared/Nyanotrasen/NPC/Systems/FactionSystem.Items.cs
 // Ported as a standalone system instead of a partial of NpcFactionSystem, so Wizden's NpcFactionSystem.Initialize is not touched.
+
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared._ft14.NPC.Components.Faction;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory.Events;
@@ -58,18 +60,15 @@ public sealed partial class ClothingAddFactionSystem : EntitySystem
 
         component.IsActive = false;
 
-        // #Cythisiax Fixed - the job's faction is applied after the ID is put on, so taking the ID off removed it
-        // and left the player with no faction (issue 151)
-        if (IsOwnFaction(args.EquipTarget, component.Faction))
-            return;
-
         _npcFaction.RemoveFaction(args.EquipTarget, component.Faction);
         Dirty(uid, component);
     }
 
     /// <summary>
-    /// An ID put into a PDA gives the PDA its faction. If the PDA is already worn, the wearer gets it right away,
-    /// since no equip event fires for that.
+    /// check if an ID was put into a PDA.
+    /// If inserted into PDA gives the PDA its faction/comp.
+    /// If the PDA is already worn, the wearer gets it right away,
+    /// No equip event
     /// </summary>
     private void OnInsert(Entity<ClothingAddFactionComponent> ent, ref EntGotInsertedIntoContainerMessage args)
     {
@@ -81,34 +80,31 @@ public sealed partial class ClothingAddFactionSystem : EntitySystem
         pdaFaction.Faction = ent.Comp.Faction;
         Dirty(pda, pdaFaction);
 
-        if (!TryGetIdSlotWearer(pda, out var wearer)
-            || !TryComp<NpcFactionMemberComponent>(wearer, out var member)
-            || _npcFaction.IsMember((wearer, member), ent.Comp.Faction))
-            return;
-
-        pdaFaction.IsActive = true;
-        _npcFaction.AddFaction(wearer, ent.Comp.Faction);
+        pdaFaction.IsActive = TryGetIdSlotWearer(pda, out var wearer);
+        if(wearer.HasValue)
+            _npcFaction.AddFaction(wearer.Value, ent.Comp.Faction);
     }
-
+    /// <summary>
+    /// for when comp is attached to id, check if id was inside a PDA.
+    /// If was inside pda, overwrite pda's own faction comp and remove wearer from faction
+    /// </summary>
     private void OnEject(Entity<ClothingAddFactionComponent> ent, ref EntGotRemovedFromContainerMessage args)
     {
         var pda = args.Container.Owner;
         if (_timing.ApplyingState || args.Container.ID != PdaComponent.PdaIdSlotId || !TryComp<ClothingAddFactionComponent>(pda, out var pdaFaction))
             return;
 
-        var faction = pdaFaction.Faction;
-        var wasActive = pdaFaction.IsActive;
+        if(pdaFaction.IsActive && TryGetIdSlotWearer(pda, out var wearer))
+            _npcFaction.RemoveFaction(wearer.Value, pdaFaction.Faction);
+
         pdaFaction.IsActive = false;
         pdaFaction.Faction = string.Empty;
         Dirty(pda, pdaFaction);
-
-        if (wasActive && TryGetIdSlotWearer(pda, out var wearer) && !IsOwnFaction(wearer, faction))
-            _npcFaction.RemoveFaction(wearer, faction);
     }
 
-    private bool TryGetIdSlotWearer(EntityUid pda, out EntityUid wearer)
+    private bool TryGetIdSlotWearer(EntityUid pda,[NotNullWhen(true)] out EntityUid? wearer)
     {
-        wearer = default;
+        wearer = null;
         if (!_container.TryGetContainingContainer((pda, null, null), out var container) || container.ID != "id")
             return false;
 
@@ -116,17 +112,5 @@ public sealed partial class ClothingAddFactionSystem : EntitySystem
         return true;
     }
 
-    // #Cythisiax Added - whether the wearer has this faction without any clothing, from their job or species (issue 151)
-    private bool IsOwnFaction(EntityUid wearer, ProtoId<NpcFactionPrototype> faction)
-    {
-        if (TryComp<F14OwnFactionsComponent>(wearer, out var own) && own.Factions.Contains(faction))
-            return true;
 
-        if (MetaData(wearer).EntityPrototype is not { } prototype
-            || !prototype.TryComp<NpcFactionMemberComponent>(out var species, Factory))
-            return false;
-
-        var factions = species.Factions; // RA0002: read into a local, then call
-        return factions.Contains(faction);
-    }
 }

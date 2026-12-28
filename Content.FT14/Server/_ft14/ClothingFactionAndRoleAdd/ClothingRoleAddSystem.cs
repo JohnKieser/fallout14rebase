@@ -4,18 +4,15 @@ using Content.Shared.Roles.Jobs;
 using Content.Shared.Roles.Components; // #Cythisiax Edited - Wizden API: JobRoleComponent
 using Content.Shared.Mind.Components;
 using Content.Shared.Interaction.Components;
-using Content.Shared.NPC.Systems;
-using Content.Shared.NPC.Components;
 using Content.Shared.Inventory.Events;
 
-namespace Content.Server._ft14.ClothingFactionAndRoleAdd;
+namespace Content.Server._ft14.ClothingRoleAdd;
 
-public sealed partial class ClothingFactionAndRoleAddSystem : EntitySystem
+public sealed partial class ClothingRoleAddSystem : EntitySystem
 {
     [Dependency] private SharedJobSystem _job = default!;
-    [Dependency] private NpcFactionSystem _npcFaction = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
-    private Dictionary<EntityUid, List<string>> _removedFactions = new();
+
     private Dictionary<EntityUid, string> _removedJobs = new();
     // #Cythisiax Added - people this clothing actually changed the job of, so taking it off only undoes what it did
     private HashSet<EntityUid> _givenJobs = new();
@@ -23,11 +20,11 @@ public sealed partial class ClothingFactionAndRoleAddSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ClothingFactionAndRoleAddComponent, GotEquippedEvent>(OnClothingEquipped);
-        SubscribeLocalEvent<ClothingFactionAndRoleAddComponent, GotUnequippedEvent>(OnClothingUnequipped);
+        SubscribeLocalEvent<ClothingRoleAddComponent, GotEquippedEvent>(OnClothingEquipped);
+        SubscribeLocalEvent<ClothingRoleAddComponent, GotUnequippedEvent>(OnClothingUnequipped);
     }
 
-    private void OnClothingEquipped(EntityUid uid, ClothingFactionAndRoleAddComponent component, GotEquippedEvent args)
+    private void OnClothingEquipped(EntityUid uid, ClothingRoleAddComponent component, GotEquippedEvent args)
     {
         var user = args.EquipTarget; // #Cythisiax Edited - Wizden API (was Equipee)
         if (!TryComp(user, out MindContainerComponent? mind) || mind.Mind is not { } mindId) // #Cythisiax Edited - Wizden HasMind doesn't prove Mind is set
@@ -45,18 +42,6 @@ public sealed partial class ClothingFactionAndRoleAddSystem : EntitySystem
             _givenJobs.Add(user);
         }
 
-        if (TryComp(user, out NpcFactionMemberComponent? npc) && !_npcFaction.IsMember(user, component.Faction))
-        {
-            if (!_removedFactions.ContainsKey(user))
-                _removedFactions[user] = new List<string>();
-
-            foreach (var faction in npc.Factions)
-            {
-                _npcFaction.RemoveFaction(user, faction);
-                _removedFactions[user].Add(faction);
-            }
-            _npcFaction.AddFaction(user, component.Faction);
-        }
 
         // #Misfits Fix: Items that use Lock-based removal (slave collar, NCR bracelet) must NOT be
         // made truly unremoveable — their LockSystem + AccessReader handle removal restrictions instead.
@@ -65,7 +50,7 @@ public sealed partial class ClothingFactionAndRoleAddSystem : EntitySystem
         component.IsActive = true;
     }
 
-    private void OnClothingUnequipped(EntityUid uid, ClothingFactionAndRoleAddComponent component, GotUnequippedEvent args)
+    private void OnClothingUnequipped(EntityUid uid, ClothingRoleAddComponent component, GotUnequippedEvent args)
     {
         if (!component.IsActive)
             return;
@@ -84,16 +69,6 @@ public sealed partial class ClothingFactionAndRoleAddSystem : EntitySystem
             }
         }
 
-        if (_removedFactions.TryGetValue(user, out var factions))
-        {
-            _npcFaction.RemoveFaction(user, component.Faction);
-            foreach (var faction in factions)
-            {
-                _npcFaction.AddFaction(user, faction);
-            }
-
-            _removedFactions.Remove(user);
-        }
         component.IsActive = false;
     }
 }

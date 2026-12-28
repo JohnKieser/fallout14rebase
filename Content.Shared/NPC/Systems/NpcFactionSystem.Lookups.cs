@@ -13,7 +13,6 @@ public sealed partial class NpcFactionSystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
-    [Dependency] private IGameTiming _timing = default!; // #Cythisiax Edited - Stealth Boy NPC detection
     [Dependency] private StealthSystem _stealth = default!; // #Cythisiax Edited - Stealth Boy NPC detection
 
     // #Cythisiax Edited - Stealth Boy NPC detection: cloaked users above this visibility stay visible to NPCs.
@@ -52,7 +51,7 @@ public sealed partial class NpcFactionSystem
                 yield return ent.Owner;
         }
     }
-
+    /// TODO: this should just be something in npc utility query
     /// <summary>
     /// Faction members in range that an NPC is able to notice.
     /// </summary>
@@ -70,10 +69,7 @@ public sealed partial class NpcFactionSystem
 
             // #Cythisiax Edited - deeply cloaked Stealth Boy users don't show up on NPC senses,
             // unless a recent attack has given them away.
-            if (TryComp<StealthBoyActiveComponent>(ent.Owner, out var active) &&
-                _timing.CurTime >= active.RevealedUntil &&
-                TryComp<StealthComponent>(ent.Owner, out var stealth) &&
-                stealth.Enabled &&
+            if (HasComp<StealthBoyActiveComponent>(ent.Owner) &&
                 _stealth.GetVisibility(ent.Owner) <= NpcDetectionVisibility)
                 continue;
 
