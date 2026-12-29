@@ -35,7 +35,7 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
         Relations.ProtoId = ID;
         if (!Relations.AllowSelfHate)
             Relations.Hostile.Remove(ID);
-        if(Relations.FriendSelf)
+        if(Relations.FriendSelf && !Abstract)
             Relations.Friendly.Add(ID);
     }
 }

@@ -117,10 +117,13 @@ public sealed partial class NpcFactionSystem : EntitySystem
             ent.Comp.HostileFactions.UnionWith(factionData.Hostile);
 
             // base faction an NPC starts with must stay around even between refreshes
+            // also 0 when just init'd
             if (ent.Comp.BaseFactions.Count == 0)
                 ent.Comp.BaseFactions.UnionWith(factionData.BaseFactions);
         }
-
+        // this can happen on init when comp adds a base faction onto you
+        if (!ent.Comp.Factions.IsSubsetOf(ent.Comp.BaseFactions))
+            ent.Comp.Factions.ExceptWith(ent.Comp.BaseFactions);
         ResolveOverlaps(ent);
     }
 
@@ -174,9 +177,9 @@ public sealed partial class NpcFactionSystem : EntitySystem
         }
 
         ent.Comp ??= EnsureComp<NpcFactionMemberComponent>(ent);
-        if (!ent.Comp.Factions.Add(faction))
-            return;
-
+        // if (!ent.Comp.Factions.Add(faction))
+        //     return;
+        ent.Comp.Factions.Add(faction);
         if (dirty)
             RefreshEntityFactions((ent, ent.Comp));
     }
