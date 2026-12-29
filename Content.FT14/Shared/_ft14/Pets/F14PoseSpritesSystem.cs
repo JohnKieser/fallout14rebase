@@ -15,7 +15,7 @@ namespace Content.Shared._ft14.Pets;
 /// when it walks off, lies down, or goes crit or dead.
 /// Lying down itself is the normal R key, this just keeps sitting out of the way of it.
 /// </summary>
-public sealed partial class MisfitsPoseSpritesSystem : EntitySystem
+public sealed partial class F14PoseSpritesSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -28,15 +28,15 @@ public sealed partial class MisfitsPoseSpritesSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MisfitsPoseSpritesComponent, MapInitEvent>(OnMapInit);
-        SubscribeLocalEvent<MisfitsPoseSpritesComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<MisfitsPoseSpritesComponent, MisfitsSitActionEvent>(OnSitAction);
-        SubscribeLocalEvent<MisfitsPoseSpritesComponent, MoveEvent>(OnMove);
-        SubscribeLocalEvent<MisfitsPoseSpritesComponent, DownedEvent>(OnDowned);
-        SubscribeLocalEvent<MisfitsPoseSpritesComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<F14PoseSpritesComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<F14PoseSpritesComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<F14PoseSpritesComponent, F14SitActionEvent>(OnSitAction);
+        SubscribeLocalEvent<F14PoseSpritesComponent, MoveEvent>(OnMove);
+        SubscribeLocalEvent<F14PoseSpritesComponent, DownedEvent>(OnDowned);
+        SubscribeLocalEvent<F14PoseSpritesComponent, MobStateChangedEvent>(OnMobStateChanged);
     }
 
-    private void OnMapInit(Entity<MisfitsPoseSpritesComponent> ent, ref MapInitEvent args)
+    private void OnMapInit(Entity<F14PoseSpritesComponent> ent, ref MapInitEvent args)
     {
         // no sit sprite means no sit button
         if (string.IsNullOrEmpty(ent.Comp.SitState))
@@ -46,12 +46,12 @@ public sealed partial class MisfitsPoseSpritesSystem : EntitySystem
         Dirty(ent);
     }
 
-    private void OnShutdown(Entity<MisfitsPoseSpritesComponent> ent, ref ComponentShutdown args)
+    private void OnShutdown(Entity<F14PoseSpritesComponent> ent, ref ComponentShutdown args)
     {
         _actions.RemoveAction(ent.Owner, ent.Comp.SitActionEntity);
     }
 
-    private void OnSitAction(Entity<MisfitsPoseSpritesComponent> ent, ref MisfitsSitActionEvent args)
+    private void OnSitAction(Entity<F14PoseSpritesComponent> ent, ref F14SitActionEvent args)
     {
         if (args.Handled || string.IsNullOrEmpty(ent.Comp.SitState))
             return;
@@ -69,7 +69,7 @@ public sealed partial class MisfitsPoseSpritesSystem : EntitySystem
         SetSitting(ent, !ent.Comp.Sitting);
     }
 
-    private void OnMove(Entity<MisfitsPoseSpritesComponent> ent, ref MoveEvent args)
+    private void OnMove(Entity<F14PoseSpritesComponent> ent, ref MoveEvent args)
     {
         // only actually walking stands it up, just turning around is fine
         if (!ent.Comp.Sitting || _net.IsClient || args.OldPosition == args.NewPosition)
@@ -78,14 +78,14 @@ public sealed partial class MisfitsPoseSpritesSystem : EntitySystem
         SetSitting(ent, false);
     }
 
-    private void OnDowned(Entity<MisfitsPoseSpritesComponent> ent, ref DownedEvent args)
+    private void OnDowned(Entity<F14PoseSpritesComponent> ent, ref DownedEvent args)
     {
         // lying down swaps to the lay sprite, so drop the sit
         if (_net.IsServer)
             SetSitting(ent, false);
     }
 
-    private void OnMobStateChanged(Entity<MisfitsPoseSpritesComponent> ent, ref MobStateChangedEvent args)
+    private void OnMobStateChanged(Entity<F14PoseSpritesComponent> ent, ref MobStateChangedEvent args)
     {
         if (_net.IsClient)
             return;
@@ -102,13 +102,13 @@ public sealed partial class MisfitsPoseSpritesSystem : EntitySystem
             _stun.ForceStandUp(ent.Owner, false); // #Cythisiax Edited - Wizden knockdown instead of the fork laying code
     }
 
-    private void SetSitting(Entity<MisfitsPoseSpritesComponent> ent, bool sitting)
+    private void SetSitting(Entity<F14PoseSpritesComponent> ent, bool sitting)
     {
         if (ent.Comp.Sitting == sitting)
             return;
 
         ent.Comp.Sitting = sitting;
         Dirty(ent);
-        _appearance.SetData(ent, MisfitsPoseVisuals.Sitting, sitting);
+        _appearance.SetData(ent, F14PoseVisuals.Sitting, sitting);
     }
 }

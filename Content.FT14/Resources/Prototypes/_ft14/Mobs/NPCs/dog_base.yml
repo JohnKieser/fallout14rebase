@@ -5,7 +5,7 @@
 # Vocal emoteAction/emoteSounds, SwitchableNightVision (as the cats), EmoteActionEvent for the bark button.
 - type: entity
   abstract: true
-  id: MisfitsMobDogBase
+  id: F14MobDogBase
   parent: F14MobOrganicPetBase
   name: dog
   description: A loyal wasteland canine.
@@ -13,7 +13,7 @@
   - type: RotationVisuals
     defaultRotation: 0
     horizontalRotation: 0
-  - type: MisfitsPoseSprites # each dog swaps in its own states
+  - type: F14PoseSprites # each dog swaps in its own states
     sitState: shepherd_sit
     layState: shepherd_lay
   # Identity
@@ -158,23 +158,20 @@
   - type: Satiation
     satiations:
       Hunger:
-        prototype: F14MisfitsMobDogBaseHunger
+        prototype: F14MobDogBaseHunger
       Thirst:
-        prototype: F14MisfitsMobDogBaseThirst
+        prototype: F14MobDogBaseThirst
 
   # Canine vocalizations
   - type: Vocal
     screamId: Bark
-    emoteAction: MisfitsActionDogBark
+    emoteAction: F14ActionDogBark
     wilhelmProbability: 0
-    emoteSounds: MisfitsDogEmotes
+    emoteSounds: F14DogEmotes
 
   # See in the dark
   - type: SwitchableNightVision
     color: "#808080"
-
-  # #Cythisiax Removed - RandomBark is an EE component with no Wizden equivalent; the SpamEmitSound idle bark above covers it
-
 
   - type: Bloodstream
     maxBleedAmount: 3.0
@@ -186,7 +183,7 @@
 
 # #Misfits Add - Canine bark action.
 - type: entity
-  id: MisfitsActionDogBark
+  id: F14ActionDogBark
   parent: BaseAction
   name: Bark
   description: Let out a loud bark.
@@ -207,5 +204,5 @@
 - type: entity
   name: Basic Mutt
   id: N14MobPetDog
-  parent: MisfitsMobDogBase
+  parent: F14MobDogBase
   description: A rather normal dog, seems to have a collar with a name on it.

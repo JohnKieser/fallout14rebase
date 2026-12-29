@@ -836,7 +836,7 @@
   parent: N14MobPetDog
   description: A butchered but overall not-too-rusted cybernetic dog, its chassis re-finished in Enclave olive. A loyal killing machine, and at least it's immune to radiation.
   components:
-  - type: MisfitsPoseSprites # #Cythisiax Added - sit and lay sprites
+  - type: F14PoseSprites # #Cythisiax Added - sit and lay sprites
     sitState: dog_sit
     layState: dog_lay
   - type: RandomMetadata
@@ -897,7 +897,7 @@
   name: Macula
   description: A peculiar hound that has its very own eyes filled with hatred. Has some blood around their mouth.
   components:
-  - type: MisfitsPoseSprites # #Cythisiax Added - no sit or lay art for Macula yet, so no sit button and it tips over when lying
+  - type: F14PoseSprites # #Cythisiax Added - no sit or lay art for Macula yet, so no sit button and it tips over when lying
     sitState: ""
     layState: ""
   - type: RandomMetadataExcluded

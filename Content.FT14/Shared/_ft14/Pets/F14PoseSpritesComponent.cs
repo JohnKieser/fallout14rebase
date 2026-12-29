@@ -14,7 +14,7 @@ namespace Content.Shared._ft14.Pets;
 /// Leave a state empty if that mob has no sprite for it, like a dog that inherits this but has its own art.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class MisfitsPoseSpritesComponent : Component
+public sealed partial class F14PoseSpritesComponent : Component
 {
     /// <summary>
     /// Sprite state to show while sitting, from the same rsi as the mob's normal sprite.
@@ -34,7 +34,7 @@ public sealed partial class MisfitsPoseSpritesComponent : Component
     /// The sit button it gets
     /// </summary>
     [DataField]
-    public EntProtoId SitAction = "ActionMisfitsSit";
+    public EntProtoId SitAction = "F14ActionSit";
 
     [DataField]
     public EntityUid? SitActionEntity;
@@ -49,10 +49,10 @@ public sealed partial class MisfitsPoseSpritesComponent : Component
 /// <summary>
 /// Raised when the mob presses its sit button
 /// </summary>
-public sealed partial class MisfitsSitActionEvent : InstantActionEvent;
+public sealed partial class F14SitActionEvent : InstantActionEvent;
 
 [Serializable, NetSerializable]
-public enum MisfitsPoseVisuals : byte
+public enum F14PoseVisuals : byte
 {
     Sitting
 }

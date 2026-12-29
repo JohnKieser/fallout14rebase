@@ -8,7 +8,7 @@
   components:
   - type: Loadout
     prototypes: [BOSPetGear]
-  - type: MisfitsPoseSprites # #Cythisiax Added - sit and lay sprites
+  - type: F14PoseSprites # #Cythisiax Added - sit and lay sprites
     sitState: dog_sit
     layState: dog_lay
   - type: RadiationReceiver
@@ -55,7 +55,7 @@
   parent: N14MobPetDog
   description: A butchered but overall not-too-rusted cybernetic dog with a name engraved into it.
   components:
-  - type: MisfitsPoseSprites # #Cythisiax Added - sit and lay sprites
+  - type: F14PoseSprites # #Cythisiax Added - sit and lay sprites
     sitState: dog_sit
     layState: dog_lay
   - type: RandomMetadata
@@ -100,7 +100,7 @@
   components:
   - type: Loadout
     prototypes: [NCRPetGear]
-  - type: MisfitsPoseSprites # #Cythisiax Added - sit and lay sprites
+  - type: F14PoseSprites # #Cythisiax Added - sit and lay sprites
     sitState: rottweiler_sit
     layState: rottweiler_lay
   - type: RadiationReceiver
@@ -147,7 +147,7 @@
   parent: N14MobPetDogNCR
   description: A rather normal dog, seems to have a whole vest with a name on it.
   components:
-  - type: MisfitsPoseSprites # #Cythisiax Added - sit and lay sprites
+  - type: F14PoseSprites # #Cythisiax Added - sit and lay sprites
     sitState: k9_medic_sit
     layState: k9_medic_lay
   - type: Sprite
@@ -186,7 +186,7 @@
   components:
   - type: Loadout
     prototypes: [CCPetGear] # generic collar no faction
-  - type: MisfitsPoseSprites # #Cythisiax Added - sit and lay sprites
+  - type: F14PoseSprites # #Cythisiax Added - sit and lay sprites
     sitState: labrador_sit
     layState: labrador_lay
   - type: RadiationReceiver
@@ -460,3 +460,61 @@
     rules: ghost-role-component-default-rules
     makeSentient: false
     allowMovement: true
+
+# SPRITES BY WOLLOW AKA GARF AKA: @willow.wollow (discord)
+- type: entity
+  name: Rex The Fox
+  id: F14MobPetRexFox
+  parent: F14MobDogBase
+  description: A Legion Centurion's favored pet.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: fox
+      sprite: _ft14/Mobs/Pets/rexfox.rsi
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: fox
+      Critical:
+        Base: dead
+      Dead:
+        Base: dead
+  - type: F14PoseSprites
+    sitState: fox_sit
+    layState: fox_lay
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      70: Critical
+      200: Dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.25
+        density: 20
+        mask:
+        - SmallMobMask
+        layer:
+        - SmallMobLayer
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.5
+    baseSprintSpeed: 8
+  - type: InteractionPopup
+    interactSuccessString: petting-success-dog
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      collection: Fox
+  - type: GhostRole
+    name: ghost-role-information-n14pet-fox-name
+    description: ghost-role-information-n14pet-generic-description
+    rules: ghost-role-component-default-rules
+    makeSentient: false
+    allowMovement: true
+  - type: ItemPickupBlocker # ovewrite the blacklist.
+  - type: SimpleHands
+    handCount: 2

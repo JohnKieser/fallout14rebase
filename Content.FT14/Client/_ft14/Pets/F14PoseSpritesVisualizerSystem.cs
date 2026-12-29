@@ -13,7 +13,7 @@ namespace Content.Client._ft14.Pets;
 /// set first and then we swap it for the sit or lay sprite if the mob is sitting or lying.
 /// Crit and dead are left alone so those sprites still show.
 /// </summary>
-public sealed partial class MisfitsPoseSpritesVisualizerSystem : EntitySystem
+public sealed partial class F14PoseSpritesVisualizerSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
 
@@ -21,11 +21,11 @@ public sealed partial class MisfitsPoseSpritesVisualizerSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MisfitsPoseSpritesComponent, AppearanceChangeEvent>(OnAppearanceChange,
+        SubscribeLocalEvent<F14PoseSpritesComponent, AppearanceChangeEvent>(OnAppearanceChange,
             after: new[] { typeof(DamageStateVisualizerSystem) });
     }
 
-    private void OnAppearanceChange(Entity<MisfitsPoseSpritesComponent> ent, ref AppearanceChangeEvent args)
+    private void OnAppearanceChange(Entity<F14PoseSpritesComponent> ent, ref AppearanceChangeEvent args)
     {
         if (args.Sprite is not { } sprite
             || !_sprite.LayerMapTryGet((ent.Owner, sprite), DamageStateVisualLayers.Base, out var layer, false))
@@ -47,7 +47,7 @@ public sealed partial class MisfitsPoseSpritesVisualizerSystem : EntitySystem
         }
 
         if (!string.IsNullOrEmpty(ent.Comp.SitState)
-            && args.TryGetData<bool>(MisfitsPoseVisuals.Sitting, out var sitting)
+            && args.TryGetData<bool>(F14PoseVisuals.Sitting, out var sitting)
             && sitting)
         {
             _sprite.LayerSetRsiState((ent.Owner, sprite), layer, ent.Comp.SitState);
