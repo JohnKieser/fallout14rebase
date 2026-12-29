@@ -86,6 +86,7 @@
     - Passive
   - type: NPCRetaliation
     attackMemoryLength: 5
+  - type: FactionException
   - type: HTN
     rootTask:
       task: RuminantHostileCompound

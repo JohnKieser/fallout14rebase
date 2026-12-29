@@ -259,6 +259,7 @@
         Blunt: 20
     animation: WeaponArcFist
   - type: NPCRetaliation
+  - type: FactionException
   - type: NpcFactionMember
     factions:
     - Passive
@@ -367,6 +368,7 @@
     animation: WeaponArcFist
   - type: NPCRetaliation
     attackMemoryLength: 10
+  - type: FactionException
   - type: NpcFactionMember
     factions:
     - Passive
@@ -1762,6 +1764,7 @@
         Piercing: 22
     animation: WeaponArcFist
   - type: NPCRetaliation
+  - type: FactionException
   - type: NpcFactionMember
     factions:
     - Passive

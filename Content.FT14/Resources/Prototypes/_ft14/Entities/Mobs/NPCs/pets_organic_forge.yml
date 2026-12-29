@@ -7,6 +7,8 @@
   name: Legion mongrel
   description: A strong and hardy dog that faithfully serves the legionnaires.
   components:
+  - type: Loadout
+    prototypes: [LegionPetGear]
   - type: F14PoseSprites # #Cythisiax Added - sit and lay sprites
     sitState: wolf_sit
     layState: wolf_lay

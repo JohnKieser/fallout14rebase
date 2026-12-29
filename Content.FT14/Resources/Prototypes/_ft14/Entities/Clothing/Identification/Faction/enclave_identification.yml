@@ -13,6 +13,8 @@
   - type: IdCard # #Misfits Add - display "holotags" instead of default "ID card"
     nameLocId: n14-id-holotag-name
     fullNameLocId: n14-id-holotag-full-name
+  - type: ClothingAddFaction
+    faction: Enclave
   # - type: PresetIdCard
   #   job: EnclaveTrooper
   # #Misfits Change - enables Enclave shared map (tactical helmet HUDs, Pip-Boy)
@@ -22,7 +24,7 @@
 
 
 - type: entity
-  parent: N14IDPassportBlank
+  parent: N14IDEnclaveTrooper
   id: N14IDEnclaveOfficer
   name: officer holotags
   description: Lead your fellow patriots to victory, and make sure everyone else remembers why America is the best country in the world.
@@ -31,14 +33,6 @@
   - type: Sprite
     sprite: _ft14/Objects/Misc/identification.rsi
     state: enclave_officer
-  - type: IdCard # #Misfits Add - display "holotags" instead of default "ID card"
-    nameLocId: n14-id-holotag-name
-    fullNameLocId: n14-id-holotag-full-name
-  # #Misfits Fix - Tag officer holotags so the Enclave TacMap Overwatch tracks them
-  # (only Trooper holotags were tagged before, leaving officers off the Enclave feed).
-  - type: Tag
-    tags:
-    - IdCardEnclave
   # #Cythisiax Fixed - spare officer holotags opened nothing, not even the ASRS terminal
   - type: Access
     groups:
@@ -53,7 +47,7 @@
   description: Lead your fellow patriots to victory, and make sure everyone else remembers why you are America's best K9.
 
 - type: entity
-  parent: N14IDPassportBlank
+  parent: N14IDEnclaveTrooper
   id: N14IDEnclaveNoncombat
   name: scientist holotags
   description: These holotags mark you as a valuable asset to the government, and a very valuable hostage to everyone else.
@@ -62,13 +56,5 @@
   - type: Sprite
     sprite: _ft14/Objects/Misc/identification.rsi
     state: enclave_noncombat
-  - type: IdCard # #Misfits Add - display "holotags" instead of default "ID card"
-    nameLocId: n14-id-holotag-name
-    fullNameLocId: n14-id-holotag-full-name
-  # #Misfits Fix - Tag noncombat holotags so the Enclave TacMap Overwatch tracks them
-  # (scientists/noncombat were missing the Enclave tag entirely).
-  - type: Tag
-    tags:
-    - IdCardEnclave
   # - type: PresetIdCard
   #   job: EnclaveScientist

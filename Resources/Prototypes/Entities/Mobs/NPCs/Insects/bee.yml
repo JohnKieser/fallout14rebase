@@ -71,6 +71,7 @@
   - type: MobPrice
     price: 50
   - type: ZombieImmune
+  - type: FactionException
   - type: NpcFactionMember
     factions:
     - Passive
