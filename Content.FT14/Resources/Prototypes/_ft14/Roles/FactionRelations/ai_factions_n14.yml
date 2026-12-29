@@ -20,20 +20,6 @@
   baseFactions:
   - WastelandAnimal
 
-# caravan
-- type: npcFaction
-  id: CaravanCompany
-  parent: BasicFaction
-  friendly:
-  - CaravanCompanySecureArea
-
-
-- type: npcFaction
-  id: CaravanCompanySecureArea
-  parent: BasicFactionTurret
-  friendly:
-  - CaravanCompany
-
 # NCR
 - type: npcFaction
   id: NCR
@@ -180,6 +166,10 @@
 
 - type: npcFaction
   id: WastelandInsect
+  parent: HostileAll
+
+- type: npcFaction
+  id: HostileAnimalGeneric
   parent: HostileAll
 
 - type: npcFaction

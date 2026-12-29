@@ -35,6 +35,8 @@ public sealed partial class NpcFactionPrototype : IPrototype, IInheritingPrototy
         Relations.ProtoId = ID;
         if (!Relations.AllowSelfHate)
             Relations.Hostile.Remove(ID);
+        if(Relations.FriendSelf)
+            Relations.Friendly.Add(ID);
     }
 }
 
@@ -50,6 +52,12 @@ public partial struct FactionRelations : ITypeReader<FactionRelations, MappingDa
     /// </summary>
     [DataField]
     public bool FriendlyOverwrites = true;
+    /// <summary>
+    /// If true faction adds itself as friend. Sometimes do not want this
+    /// if we want them to hate/ignore eachother
+    /// </summary>
+    [DataField]
+    public bool FriendSelf = true;
 
     /// <summary>
     /// If false, a faction can't be hostile to itself.
@@ -93,11 +101,8 @@ public partial struct FactionRelations : ITypeReader<FactionRelations, MappingDa
 
 
         var friendlyOverwrites = !node.ContainsKey("friendlyOverwrites") || node.Get<ValueDataNode>("friendlyOverwrites").AsBool();
+        var friendSelf = !node.ContainsKey("FriendSelf") || node.Get<ValueDataNode>("FriendSelf").AsBool();
         var selfHate = node.ContainsKey("allowSelfHate") && node.Get<ValueDataNode>("allowSelfHate").AsBool();
-        // var id = node.Get<ValueDataNode>("id").Value;
-        //
-        // if (!selfHate)
-        //     hostiles.Remove(id);
 
         if (friendlyOverwrites)
         {
@@ -115,6 +120,7 @@ public partial struct FactionRelations : ITypeReader<FactionRelations, MappingDa
             FriendlyOverwrites = friendlyOverwrites,
             AllowSelfHate = selfHate,
             BaseFactions = baseFactions,
+            FriendSelf = friendSelf,
             Friendly = friends,
             Hostile = hostiles,
         };

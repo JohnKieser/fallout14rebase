@@ -15,6 +15,7 @@
   hostile:
   - WastelandInsect
   - WastelandAnimal
+  - HostileAnimalGeneric
   - Deathclaw
   - Raider
   - HostileRobot
