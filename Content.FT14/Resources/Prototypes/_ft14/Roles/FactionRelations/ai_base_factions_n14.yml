@@ -1,4 +1,7 @@
 ##### Bases and abstracts to inherit from
+# Nobody should have this as a faction
+- type: npcFaction
+  id: Invalid
 
 # hate all neutrals
 - type: npcFaction
