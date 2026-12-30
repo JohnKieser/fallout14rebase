@@ -4,6 +4,12 @@
   components:
   - type: PetCollar
 
+- type: entity
+  id: F14BaseFactionPetId
+  abstract: true
+  components:
+  - type: Unremoveable
+
 - type: startingGear
   id: GenericPetGear
   equipment:
@@ -27,7 +33,7 @@
 - type: startingGear
   id: EnclavePetGear
   equipment:
-    id: N14EnclaveOfficerDogPipboy
+    id: N14IDEnclaveOfficerDog
 
 # dont think cc is a thing anymore?
 - type: startingGear

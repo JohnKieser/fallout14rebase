@@ -11,7 +11,7 @@
 
 # doggy
 - type: entity
-  parent: [N14IDLegionMedalHoundmaster, F14BasePetId]
+  parent: [N14IDLegionMedalHoundmaster, F14BaseFactionPetId]
   id: N14IDLegionMedalDog
   name: legion houndmaster medallion
   description: "This scratched up medallion marks you as property of the Legion. As a dog, you are directly bound to the houndmaster and all those above him."

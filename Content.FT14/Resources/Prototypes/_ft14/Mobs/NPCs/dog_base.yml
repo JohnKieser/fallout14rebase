@@ -10,19 +10,17 @@
   name: dog
   description: A loyal wasteland canine.
   components:
-  - type: RotationVisuals
-    defaultRotation: 0
-    horizontalRotation: 0
-  - type: F14PoseSprites # each dog swaps in its own states
-    sitState: shepherd_sit
-    layState: shepherd_lay
+
   # Identity
   - type: RandomMetadata
     nameSegments: [names_N14pet_dog]
 
-
   # Body and medical
-  - type: RadiationReceiver
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      25: .90
+      50: .75
+      90: .5
   - type: MobState
     allowedStates:
     - Alive
@@ -31,8 +29,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      80: Critical
-      160: Dead
+      100: Critical
+      250: Dead
     allowRevives: true
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.5
@@ -47,6 +45,13 @@
         - MobMask
         layer:
         - MobLayer
+  - type: Bloodstream
+    maxBleedAmount: 3.0
+    bleedReductionAmount: 1.25
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: WastelandBlood
+        Quantity: 300
 
   # Visuals
   - type: Sprite
@@ -63,11 +68,17 @@
         Base: dead
       Dead:
         Base: dead
-
+  - type: RotationVisuals
+    defaultRotation: 0
+    horizontalRotation: 0
+  - type: F14PoseSprites # each dog swaps in its own states
+    sitState: shepherd_sit
+    layState: shepherd_lay
 
   # Prevent weapon pickups without blocking
   # ordinary item handling.
   - type: ItemPickupBlocker
+    blockOnlyOnBlacklist: true
     blacklist:
       tags:
       - Gun
@@ -81,6 +92,7 @@
   # Speech
   - type: Speech
     speechSounds: Dog
+    allowedEmotes: ['Bark']
   - type: LanguageKnowledge
     speaks:
     - N14Dog
@@ -166,20 +178,14 @@
   - type: Vocal
     screamId: Bark
     emoteAction: F14ActionDogBark
-    wilhelmProbability: 0
+    wilhelmProbability: .01
     emoteSounds: F14DogEmotes
 
   # See in the dark
   - type: SwitchableNightVision
     color: "#808080"
 
-  - type: Bloodstream
-    maxBleedAmount: 3.0
-    bleedReductionAmount: 1.25
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: WastelandBlood
-        Quantity: 300
+
 
 # #Misfits Add - Canine bark action.
 - type: entity
@@ -200,9 +206,11 @@
     event: !type:EmoteActionEvent
       emote: Bark
 
-# default dog
+# default dog that recieves rads and prolly other stuff that isnt cyborg related
 - type: entity
   name: Basic Mutt
-  id: N14MobPetDog
+  id: N14MobPetDogBasic
   parent: F14MobDogBase
   description: A rather normal dog, seems to have a collar with a name on it.
+  components:
+  - type: RadiationReceiver

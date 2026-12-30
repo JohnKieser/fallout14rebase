@@ -5,8 +5,8 @@
   hideIfPlaytimeRequirementsNotMet: false # #Misfits Tweak - all jobs visible in selection
   jobWhitelistBypassesRoleTimers: true # #Misfits Change
   weight: 50
-  name: job-name-caesar-legion-legionnaire-warrior
-  description: job-description-caesar-legion-legionnaire-warrior
+  name: job-name-caesar-legion-legionnaire-prime
+  description: job-description-caesar-legion-legionnaire-prime
   playTimeTracker: CaesarLegionLegionnairePrime
   requirements:
   - !type:DepartmentTimeRequirement

@@ -119,7 +119,7 @@
 
 # as per milititary doctrine, doggies are all knights
 - type: entity
-  parent: [N14IDBrotherhoodOfSteelHolotagKnight, F14BasePetId]
+  parent: [N14IDBrotherhoodOfSteelHolotagKnight, F14BaseFactionPetId]
   id: N14IDBrotherhoodOfSteelHolotagDog
   description: These holotags mark you as an esteemed and loyal member who was trained from pup to Knight. Though you cannot read, know that you are a good dog.
 

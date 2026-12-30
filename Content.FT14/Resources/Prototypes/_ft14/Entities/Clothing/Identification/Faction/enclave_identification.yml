@@ -15,6 +15,9 @@
     fullNameLocId: n14-id-holotag-full-name
   - type: ClothingAddFaction
     faction: Enclave
+  - type: Access
+    groups:
+    - EnclaveEnlisted
   # - type: PresetIdCard
   #   job: EnclaveTrooper
   # #Misfits Change - enables Enclave shared map (tactical helmet HUDs, Pip-Boy)
@@ -41,7 +44,7 @@
   #   job: EnclaveOfficer
 
 - type: entity
-  parent: [N14IDEnclaveOfficer, F14BasePetId]
+  parent: [N14IDEnclaveOfficer, F14BaseFactionPetId]
   id: N14IDEnclaveOfficerDog
   name: officer holotags
   description: Lead your fellow patriots to victory, and make sure everyone else remembers why you are America's best K9.
@@ -56,5 +59,22 @@
   - type: Sprite
     sprite: _ft14/Objects/Misc/identification.rsi
     state: enclave_noncombat
+  - type: Access
+    groups:
+    - EnclaveScientist # junior sci has same access
   # - type: PresetIdCard
   #   job: EnclaveScientist
+
+- type: entity
+  parent: N14IDEnclaveTrooper
+  id: N14IDEnclaveHeadScientist
+  name: scientist holotags
+  description: These holotags mark you as one of America's last brightest minds. May victory or death find you before your enemies do.
+  suffix: Head, Scientist , Noncombat
+  components:
+  - type: Sprite
+    sprite: _ft14/Objects/Misc/identification.rsi
+    state: enclave_noncombat
+  - type: Access
+    groups:
+    - EnclaveHeadScientist

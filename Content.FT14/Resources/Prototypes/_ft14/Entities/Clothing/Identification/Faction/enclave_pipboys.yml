@@ -32,3 +32,11 @@
   components:
   - type: Pda
     id: N14IDEnclaveNoncombat
+
+- type: entity
+  parent: N14BasePipboy
+  id: N14EnclaveHeadScientistPipboy
+  suffix: Enclave, Noncombat, Head, Science
+  components:
+  - type: Pda
+    id: N14IDEnclaveHeadScientist

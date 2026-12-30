@@ -11,18 +11,24 @@
   # Player interaction
   - type: Hands
     showInHands: true
-  - type: SimpleHands
-    handCount: 1
+    startingHands:
+      hand_1:
+        location: Middle
   - type: Puller
     needsHands: false
   - type: ComplexInteraction
   - type: Emoting
   # note maybe this should be somewhere else
   - type: Crawler
-
+  - type: NpcFactionMember
+    factions:
+    - Wastelander
   # Prevent weapon pickups without blocking
   # ordinary item handling.
+  # Note hands can have individual whitelists
+  # this comp is to keep yaml easier/readable and if you are fine with a blanket whitelist/blackist on all hands
   - type: ItemPickupBlocker
+    blockOnlyOnBlacklist: true
     blacklist:
       tags:
       - Gun

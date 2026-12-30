@@ -47,3 +47,17 @@
       muzzleFlash: null
     - type: TimedDespawn
       lifetime: 2
+
+- type: entity
+  id: N14BulletCentaurSpitPet
+  name: centaur spit
+  parent: N14BulletCentaurSpit
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Poison: 30
+        Radiation: 10
+  - type: TimedDespawn
+    lifetime: 3
