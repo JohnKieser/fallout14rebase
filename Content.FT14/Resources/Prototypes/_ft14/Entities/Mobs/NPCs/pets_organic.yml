@@ -83,7 +83,16 @@
   - type: ContainerContainer
     containers:
       storagebase: !type:Container
-
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      120: Critical
+      250: Dead
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      50: .90
+      75: .85
+      90: .75
 # Legion doggy
 - type: entity
   parent: N14MobPetDogBasic
