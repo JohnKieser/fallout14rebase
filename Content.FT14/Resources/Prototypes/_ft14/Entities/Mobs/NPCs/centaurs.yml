@@ -117,12 +117,6 @@
     - N14BrotherBeep
     - Sign
   - type: Body
-  - type: Hands
-  - type: BaseGunHandling # F14: Centaurs are bad at recoil control
-    angleIncreaseMod: 1.05
-    maxAngleAdd: 2
-
-  - type: ComplexInteraction
   - type: PassiveDamage # #Misfits Add - slow natural regeneration for player-controlled pet centaurs
     allowedStates:
     - Alive

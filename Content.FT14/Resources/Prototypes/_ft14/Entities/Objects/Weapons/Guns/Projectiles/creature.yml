@@ -57,7 +57,13 @@
   - type: Projectile
     damage:
       types:
-        Poison: 30
-        Radiation: 10
+        Blunt: 15
   - type: TimedDespawn
     lifetime: 3
+  - type: Solution
+    id: ammo
+    solution:
+      maxVol: 10
+  - type: SolutionInjectOnProjectileHit
+    transferAmount: 10
+    solution: ammo

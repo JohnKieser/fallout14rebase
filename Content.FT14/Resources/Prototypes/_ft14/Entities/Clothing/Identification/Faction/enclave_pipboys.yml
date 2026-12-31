@@ -27,16 +27,16 @@
 
 - type: entity
   parent: N14BasePipboy
-  id: N14EnclaveNoncombatPipboy
-  suffix: Enclave, Noncombat
+  id: N14EnclaveScientistPipboy
+  suffix: Enclave, Science
   components:
   - type: Pda
-    id: N14IDEnclaveNoncombat
+    id: N14IDEnclaveScientist
 
 - type: entity
   parent: N14BasePipboy
   id: N14EnclaveHeadScientistPipboy
-  suffix: Enclave, Noncombat, Head, Science
+  suffix: Enclave, Head, Science
   components:
   - type: Pda
     id: N14IDEnclaveHeadScientist

@@ -51,10 +51,10 @@
 
 - type: entity
   parent: N14IDEnclaveTrooper
-  id: N14IDEnclaveNoncombat
+  id: N14IDEnclaveScientist
   name: scientist holotags
   description: These holotags mark you as a valuable asset to the government, and a very valuable hostage to everyone else.
-  suffix: Scientist , Noncombat
+  suffix: Scientist
   components:
   - type: Sprite
     sprite: _ft14/Objects/Misc/identification.rsi
@@ -70,7 +70,7 @@
   id: N14IDEnclaveHeadScientist
   name: scientist holotags
   description: These holotags mark you as one of America's last brightest minds. May victory or death find you before your enemies do.
-  suffix: Head, Scientist , Noncombat
+  suffix: Enclave, Head, Scientist
   components:
   - type: Sprite
     sprite: _ft14/Objects/Misc/identification.rsi

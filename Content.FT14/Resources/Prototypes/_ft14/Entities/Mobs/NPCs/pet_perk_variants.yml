@@ -121,16 +121,28 @@
 - type: entity
   name: centaur
   id: N14MobPetCentaur
-  parent: [F14MobPetBase, N14MobCentaur]
+  parent: [F14MobPetBase, N14MobBaseHostile]
   description: A horrific FEV abomination, somehow your companion.
   components:
+  - type: Damageable
+    damageModifierSet: N14ToughAnimal
+  - type: Injurable
+    damageContainer: Biological
+  - type: ItemPickupBlocker
+    blockOnlyOnBlacklist: true
+    blacklist:
+  - type: AggroSound #Misfits Change - separate aggro vocalization on combat entry
+    sound:
+      path: /Audio/_ft14/Mobs/Centaur/aggro1.ogg
+      params:
+        volume: -3
+        maxDistance: 10
   - type: GhostRole
     name: ghost-role-information-n14pet-centaur-name
     description: ghost-role-information-n14pet-generic-description
     rules: ghost-role-component-default-rules
     makeSentient: false
     allowMovement: true
-  - !Remove type: ItemPickupBlocker
   - type: MobThresholds
     allowRevives: true
     thresholds:
@@ -154,11 +166,8 @@
         Radiation: -0.25
         Asphyxiation: -1.5
         Bloodloss: -1.5
-  - type: BasicEntityAmmoProvider
-    proto: N14BulletCentaurSpitPet
-    capacity: 20
-    count: 20
   - type: Gun
+    cameraRecoilScalar: 0
     minAngle: 1
     maxAngle: 2
     angleIncrease: 0
@@ -170,6 +179,42 @@
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
+  - type: Solution
+    id: chamber
+    solution:
+      maxVol: 100
+  - type: SolutionRegeneration
+    solution: chamber
+    generated:
+      reagents:
+      - ReagentId: RadWaste
+        Quantity: 10
+  - type: SolutionItemStatus
+    solution: chamber
+  - type: SolutionAmmoProvider
+    fireCost: 10
+    solutionId: chamber
+    proto: N14BulletCentaurSpitPet
+  - type: SolutionTransfer
+    transferAmount: 10
+    maxTransferAmount: 50
+    minTransferAmount: 5
+    canChangeTransferAmount: true
+  - type: UserInterface
+    interfaces:
+      enum.TransferAmountUiKey.Key:
+        type: TransferAmountBoundUserInterface
+  - type: DrawableSolution
+    solution: chamber
+  - type: DrainableSolution
+    solution: chamber
+  - type: RefillableSolution
+    solution: chamber
+  - type: ExaminableSolution
+    solution: chamber
+  - type: MeleeChemicalInjector
+    transferAmount: 20
+    solution: chamber
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.0
     baseSprintSpeed: 6.5
@@ -181,7 +226,7 @@
     fixtures:
       fix1:
         shape: !type:PhysShapeCircle
-          radius: 0.50
+          radius: 0.4
         density: 100
         mask:
         - MobMask
@@ -196,8 +241,12 @@
     animation: WeaponArcFist
     damage:
       types:
-        Slash: 15
+        Blunt: 20
     range: 1.5
+  - type: ToolRefinable
+    refineResult:
+    - id: N14FoodMeatRadRaw
+      amount: 10
   - type: Sprite
     drawdepth: Mobs
     scale: 1.3, 1.3
